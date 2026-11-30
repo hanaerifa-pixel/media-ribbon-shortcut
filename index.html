@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ribbon & Shortcut Studio — Informatika Perkantoran</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            canvaPurple: '#7D2AE8',
+            canvaTeal: '#00C4CC',
+            canvaCoral: '#FF5E62',
+            canvaAmber: '#FFB020',
+            surfaceSoft: '#F7F5FF',
+          },
+          boxShadow: {
+            canva: '0 10px 30px -10px rgba(125, 42, 232, 0.16)',
+            card: '0 4px 20px -4px rgba(15, 23, 42, 0.08)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #f8f6ff 0%, #eefcff 52%, #fff8f3 100%);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Keycap styling for keyboard shortcuts */
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.5rem;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 3px 0 #cbd5e1, 0 4px 8px rgba(15, 23, 42, 0.08);
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: #1e293b;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .keycap-pressed {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #94a3b8;
+      background: linear-gradient(180deg, #ede9fe 0%, #ddd6fe 100%);
+      border-color: #7d2ae8;
+      color: #5b21b6;
+    }
+
+    /* Subtle scrollbar for horizontal ribbon tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-purple-200 selection:text-purple-900">
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 border-b border-purple-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-canvaPurple via-purple-600 to-canvaTeal flex items-center justify-center text-white shadow-canva shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-canvaPurple to-cyan-600 bg-clip-text text-transparent">
+              Office Ribbon &amp; Shortcut Lab
+            </span>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-700">
+              Informatika SMA/MA
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">
+            Eksplorasi interaktif tombol ribbon, shortcut keyboard, &amp; asisten belajar Gemini
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Progress Pill + Gemini Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden md:flex items-center gap-2 bg-purple-50 border border-purple-200/80 px-3 py-1.5 rounded-full text-xs font-semibold text-purple-800">
+          <span>Materi Dipelajari:</span>
+          <span id="exploredCountBadge" class="px-2 py-0.5 rounded-full bg-canvaPurple text-white">0</span>
+        </div>
+
+        <button
+          id="openGeminiBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full font-semibold text-sm text-white bg-gradient-to-r from-canvaPurple via-indigo-600 to-canvaTeal hover:brightness-105 active:scale-95 transition shadow-canva cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
+          </svg>
+          <span>Tanya Gemini</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Hero / Canva-style Intro Card -->
+    <section class="rounded-3xl bg-white border border-purple-100/90 shadow-card p-5 sm:p-7 relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-gradient-to-br from-canvaTeal/20 to-canvaPurple/20 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-gradient-to-tr from-canvaAmber/20 to-canvaCoral/20 blur-2xl pointer-events-none"></div>
+
+      <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/80 text-amber-900 text-xs font-bold">
+            <span>💡</span>
+            <span>Belajar Praktis Aplikasi Perkantoran (PC &amp; HP)</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+            Kuasai <span class="text-canvaPurple">Tombol Ribbon</span> &amp; <span class="text-cyan-600">Shortcut</span> Lebih Cepat!
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            Pilih aplikasi <strong>Pengolah Kata</strong> atau <strong>Pengolah Angka</strong>, klik tombol pada <strong>Ribbon</strong> atau <strong>Shortcut Keyboard</strong> untuk melihat fungsi, contoh kasus nyata, dan kuis kilat.
+          </p>
+        </div>
+
+        <!-- Mode Switcher (App Type) -->
+        <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+          <div class="inline-flex p-1.5 rounded-2xl bg-slate-100 border border-slate-200/80">
+            <button
+              id="appWordBtn"
+              type="button"
+              onclick="switchApp('word')"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white text-canvaPurple shadow-sm"
+            >
+              <span>📄</span>
+              <span>Pengolah Kata</span>
+            </button>
+            <button
+              id="appSheetBtn"
+              type="button"
+              onclick="switchApp('sheet')"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900"
+            >
+              <span>📊</span>
+              <span>Pengolah Angka</span>
+            </button>
+          </div>
+
+          <!-- View Mode Toggle -->
+          <div class="inline-flex p-1 rounded-xl bg-purple-50/90 border border-purple-200/70">
+            <button
+              id="viewAllBtn"
+              type="button"
+              onclick="switchViewMode('all')"
+              class="flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-canvaPurple text-white"
+            >
+              Semua Fitur
+            </button>
+            <button
+              id="viewRibbonBtn"
+              type="button"
+              onclick="switchViewMode('ribbon')"
+              class="flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-purple-900 hover:bg-purple-100"
+            >
+              Fokus Ribbon
+            </button>
+            <button
+              id="viewShortcutBtn"
+              type="button"
+              onclick="switchViewMode('shortcut')"
+              class="flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-purple-900 hover:bg-purple-100"
+            >
+              Fokus Shortcut
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left / Primary Column (7 cols on lg) -->
+      <div class="lg:col-span-7 space-y-6">
+        <!-- RIBBON SIMULATION SECTION -->
+        <section id="ribbonSection" class="rounded-3xl bg-white border border-purple-100 shadow-card overflow-hidden">
+          <!-- Ribbon Top Bar -->
+          <div class="bg-gradient-to-r from-purple-700 via-canvaPurple to-indigo-600 px-5 py-3.5 text-white flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🎛️</span>
+              <div>
+                <h2 id="ribbonAppTitle" class="font-display font-bold text-base sm:text-lg leading-none">
+                  Ribbon Pengolah Kata (Dokumen)
+                </h2>
+                <p class="text-[11px] text-purple-100 mt-1">
+                  Klik tab lalu klik tombol apa pun untuk membuka penjelasan materi
+                </p>
+              </div>
+            </div>
+            <span id="ribbonActiveTabBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm">
+              Beranda
+            </span>
+          </div>
+
+          <!-- Ribbon Category Tabs -->
+          <div id="ribbonTabsContainer" class="flex items-center gap-1.5 px-4 pt-3 pb-2 bg-purple-50/70 border-b border-purple-100 overflow-x-auto no-scrollbar">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <!-- Ribbon Buttons Grid -->
+          <div id="ribbonButtonsGrid" class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 bg-gradient-to-b from-purple-50/30 to-white">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </section>
+
+        <!-- SHORTCUT EXPLORER & SANDBOX SECTION -->
+        <section id="shortcutSection" class="rounded-3xl bg-white border border-cyan-100 shadow-card p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-full mb-1.5">
+                <span>⌨️</span>
+                <span>Shortcut Explorer &amp; Simulator</span>
+              </div>
+              <h2 class="font-display font-extrabold text-xl text-slate-900">
+                Pintasan Keyboard Interaktif
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Klik tombol shortcut di bawah atau tekan kombinasi keyboard langsung di laptop/PC untuk mencoba!
+              </p>
+            </div>
+
+            <!-- Filter Shortcut Context -->
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 self-start">
+              <button
+                type="button"
+                id="scFilterAll"
+                onclick="setShortcutFilter('all')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs cursor-pointer"
+              >
+                Semua
+              </button>
+              <button
+                type="button"
+                id="scFilterWord"
+                onclick="setShortcutFilter('word')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+              >
+                Dokumen
+              </button>
+              <button
+                type="button"
+                id="scFilterSheet"
+                onclick="setShortcutFilter('sheet')"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+              >
+                Tabel
+              </button>
+            </div>
+          </div>
+
+          <!-- Clickable Shortcut Chips -->
+          <div id="shortcutGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <!-- Interactive Try-It-Out Sandbox -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span class="font-display font-bold text-sm text-slate-800">
+                  Kotak Uji Coba Shortcut (Sandbox)
+                </span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="runSandboxAction('selectAll')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:border-purple-400 text-slate-700 cursor-pointer"
+                >
+                  Uji Ctrl+A
+                </button>
+                <button
+                  type="button"
+                  onclick="runSandboxAction('copy')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:border-purple-400 text-slate-700 cursor-pointer"
+                >
+                  Uji Ctrl+C
+                </button>
+                <button
+                  type="button"
+                  onclick="runSandboxAction('paste')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:border-purple-400 text-slate-700 cursor-pointer"
+                >
+                  Uji Ctrl+V
+                </button>
+                <button
+                  type="button"
+                  onclick="runSandboxAction('undo')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:border-purple-400 text-slate-700 cursor-pointer"
+                >
+                  Uji Ctrl+Z
+                </button>
+                <button
+                  type="button"
+                  onclick="runSandboxAction('reset')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 cursor-pointer"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              id="sandboxEditor"
+              rows="4"
+              class="w-full rounded-xl bg-white border border-slate-300 focus:border-canvaPurple focus:ring-2 focus:ring-purple-200 outline-none p-3 text-sm text-slate-800 leading-relaxed"
+            >Laporan Panen Hortikultura: Cabai Merah Keriting 420 kg, Tomat Cherry 185 kg, Melon 310 kg.</textarea>
+
+            <div id="sandboxFeedback" class="text-xs font-medium text-purple-800 bg-purple-50 border border-purple-200/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+              <span id="sandboxStatusText">Siap dicoba! Ketik, blok teks, lalu gunakan tombol uji atau shortcut keyboard.</span>
+              <span id="sandboxClipboardBadge" class="shrink-0 px-2 py-0.5 rounded-md bg-white text-[11px] font-mono text-slate-600 border border-slate-200">
+                Clipboard kosong
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right / Inspector & Gemini Tutor Column (5 cols on lg) -->
+      <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-20">
+        <!-- Detailed Learning Card -->
+        <section id="learningCard" class="rounded-3xl bg-white border border-purple-100 shadow-canva p-5 sm:p-6 space-y-4 animate-fade-up">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div id="detailIconBox" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-canvaPurple to-indigo-600 text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+                🅱️
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span id="detailTypeBadge" class="text-[11px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">
+                    Tombol Ribbon • Beranda
+                  </span>
+                  <span id="detailShortcutBadge" class="keycap text-xs">
+                    Ctrl + B
+                  </span>
+                </div>
+                <h2 id="detailTitle" class="font-display font-extrabold text-xl text-slate-900 mt-1">
+                  Bold (Tebal)
+                </h2>
+              </div>
+            </div>
+          </div>
+
+          <!-- Function Explanation -->
+          <div class="rounded-2xl bg-purple-50/70 border border-purple-100 p-4 space-y-1.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-900">
+              🎯 Fungsi Utama
+            </h3>
+            <p id="detailFunction" class="text-sm text-slate-700 leading-relaxed">
+              Menebalkan huruf atau teks yang dipilih agar tampak lebih menonjol, seperti judul bab, total akhir, atau penekanan informasi penting.
+            </p>
+          </div>
+
+          <!-- Practical Context Example -->
+          <div class="rounded-2xl bg-teal-50/70 border border-teal-100 p-4 space-y-1.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-teal-900">
+              🌱 Contoh Kasus Nyata
+            </h3>
+            <p id="detailExample" class="text-sm text-slate-700 leading-relaxed">
+              Pada <strong>Laporan Panen Hortikultura</strong>, tebalkan judul tabel <em>"Rekap Hasil Panen Melon &amp; Cabai"</em> serta baris <strong>Total Pendapatan</strong> agar pembaca langsung menangkap angka kunci.
+            </p>
+          </div>
+
+          <!-- Mini Interactive Practice / Check -->
+          <div class="rounded-2xl bg-amber-50/80 border border-amber-200/80 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-900">
+                ⚡ Cek Pemahaman Kilat
+              </h3>
+              <span id="quizScoreLabel" class="text-xs font-bold text-amber-800">Skor: 0</span>
+            </div>
+            <p id="detailQuestion" class="text-sm font-semibold text-slate-800">
+              Kapan sebaiknya fitur Bold digunakan pada dokumen laporan?
+            </p>
+            <div id="detailOptions" class="space-y-2">
+              <!-- Populated dynamically by JS -->
+            </div>
+            <div id="detailQuizFeedback" class="hidden text-xs font-semibold rounded-xl px-3 py-2"></div>
+          </div>
+
+          <!-- Ask Gemini About This Specific Item -->
+          <button
+            id="askGeminiAboutCurrentBtn"
+            type="button"
+            onclick="askGeminiCurrentItem()"
+            class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-purple-50 to-cyan-50 hover:from-purple-100 hover:to-cyan-100 border border-purple-200 text-purple-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <span>✨</span>
+            <span>Tanyakan Contoh &amp; Trik Lanjutan ke Gemini</span>
+          </button>
+        </section>
+
+        <!-- Embedded Quick Gemini Assistant Card -->
+        <section class="rounded-3xl bg-white border border-purple-100 shadow-card p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-canvaPurple to-canvaTeal text-white flex items-center justify-center text-sm font-bold">
+                ✦
+              </span>
+              <div>
+                <h3 class="font-display font-bold text-sm sm:text-base text-slate-900">
+                  Gemini Tutor Cepat
+                </h3>
+                <p class="text-[11px] text-slate-500">Klik pertanyaan cepat atau buka panel penuh</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="openGeminiModal()"
+              class="text-xs font-bold text-canvaPurple hover:underline cursor-pointer"
+            >
+              Buka Chat Penuh →
+            </button>
+          </div>
+
+          <!-- Quick Prompt Chips -->
+          <div class="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onclick="quickAskGemini('Apa bedanya Ctrl+V dan Paste Values saat menyalin hasil rumus di pengolah angka?')"
+              class="text-left text-xs px-3 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-900 font-medium border border-purple-200/70 transition cursor-pointer"
+            >
+              Apa bedanya Ctrl+V dan Paste Values?
+            </button>
+            <button
+              type="button"
+              onclick="quickAskGemini('Kapan pakai SUM vs AVERAGE di laporan panen atau biaya pakan ternak?')"
+              class="text-left text-xs px-3 py-1.5 rounded-full bg-cyan-50 hover:bg-cyan-100 text-cyan-900 font-medium border border-cyan-200/70 transition cursor-pointer"
+            >
+              Kapan pakai SUM vs AVERAGE di laporan panen?
+            </button>
+            <button
+              type="button"
+              onclick="quickAskGemini('Tips cepat merapikan tabel panjang dan data stok pengolahan hasil perikanan')"
+              class="text-left text-xs px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 font-medium border border-amber-200/70 transition cursor-pointer"
+            >
+              Tips cepat merapikan tabel panjang
+            </button>
+          </div>
+
+          <div id="miniGeminiReply" class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            Halo! Saya <strong>Gemini Tutor</strong>. Klik salah satu pertanyaan cepat di atas atau tekan tombol <strong>Tanya Gemini</strong> untuk berdiskusi seputar Ribbon, Shortcut, dan produktivitas perkantoran.
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Gemini AI Modal / Drawer -->
+  <div id="geminiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3 sm:p-6">
+    <div class="w-full max-w-2xl rounded-3xl bg-white border border-purple-100 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-up">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-canvaPurple via-indigo-600 to-canvaTeal px-5 py-4 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center text-lg">
+            ✦
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg leading-tight">
+              Tanya Gemini — Asisten Informatika
+            </h3>
+            <p class="text-xs text-purple-100">
+              Bantuan Ribbon, Shortcut Keyboard, Rumus Tabel &amp; Studi Kasus Praktis
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeGeminiModal()"
+          aria-label="Tutup jendela Gemini"
+          class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Optional API Key Config Bar -->
+      <div class="px-5 py-2.5 bg-purple-50/80 border-b border-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5 text-purple-900 font-medium">
+          <span>🔑</span>
+          <span>API Key Gemini (opsional; kosongkan untuk mode simulasi edukatif bawaan):</span>
+        </div>
+        <input
+          id="geminiApiKeyInput"
+          type="password"
+          placeholder="AIzaSy... (opsional)"
+          class="w-full sm:w-52 px-3 py-1 rounded-lg bg-white border border-purple-200 text-slate-800 text-xs outline-none focus:border-canvaPurple"
+        />
+      </div>
+
+      <!-- Chat Messages Area -->
+      <div id="geminiChatHistory" class="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/50">
+        <div class="flex items-start gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-canvaPurple to-canvaTeal text-white flex items-center justify-center text-xs font-bold shrink-0">
+            AI
+          </div>
+          <div class="rounded-2xl rounded-tl-none bg-white border border-slate-200/90 p-3.5 text-sm text-slate-700 leading-relaxed shadow-2xs max-w-[88%]">
+            Halo! Silakan tanyakan apa saja tentang <strong>tombol Ribbon</strong>, <strong>shortcut keyboard</strong>, atau cara menyusun laporan dokumen &amp; tabel. Misalnya: cara menghitung total bobot panen, merapikan laporan biaya pakan ternak, atau membedakan fungsi <code class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-800 font-semibold">SUM</code> dan <code class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-800 font-semibold">AVERAGE</code>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Quick Prompts -->
+      <div class="px-5 py-2 bg-white border-t border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button
+          type="button"
+          onclick="sendGeminiPrompt('Apa bedanya Ctrl+V dan Paste Values?')"
+          class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-900 font-semibold border border-purple-200/70 cursor-pointer"
+        >
+          Ctrl+V vs Paste Values
+        </button>
+        <button
+          type="button"
+          onclick="sendGeminiPrompt('Kapan pakai SUM vs AVERAGE di laporan panen?')"
+          class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-cyan-50 hover:bg-cyan-100 text-cyan-900 font-semibold border border-cyan-200/70 cursor-pointer"
+        >
+          SUM vs AVERAGE
+        </button>
+        <button
+          type="button"
+          onclick="sendGeminiPrompt('Tips cepat merapikan tabel panjang')"
+          class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold border border-amber-200/70 cursor-pointer"
+        >
+          Tips merapikan tabel panjang
+        </button>
+      </div>
+
+      <!-- Input Form -->
+      <form id="geminiChatForm" class="p-4 bg-white border-t border-slate-200 flex items-center gap-2.5">
+        <input
+          id="geminiPromptInput"
+          type="text"
+          required
+          placeholder="Ketik pertanyaanmu di sini..."
+          class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-100 focus:bg-white border border-slate-200 focus:border-canvaPurple focus:ring-2 focus:ring-purple-200 outline-none text-sm text-slate-800"
+        />
+        <button
+          type="submit"
+          class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-canvaPurple to-indigo-600 hover:brightness-105 text-white font-bold text-sm shadow-sm cursor-pointer shrink-0"
+        >
+          Kirim
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA MATERI RIBBON (PENGOLAH KATA & PENGOLAH ANGKA)
+    // =========================================================================
+    const RIBBON_DATA = {
+      word: {
+        label: 'Ribbon Pengolah Kata (Dokumen)',
+        tabs: {
+          Beranda: [
+            {
+              id: 'word-bold',
+              name: 'Bold',
+              subtitle: 'Tebalkan Huruf',
+              icon: 'B',
+              shortcut: 'Ctrl + B',
+              tab: 'Beranda',
+              app: 'word',
+              func: 'Menebalkan karakter atau teks yang terseleksi agar memiliki bobot visual lebih kuat dibanding teks biasa.',
+              example: 'Pada laporan hasil panen hortikultura, gunakan Bold pada judul bagian "Ringkasan Produksi Cabai & Melon" serta baris total agar mudah dipindai.',
+              question: 'Mengapa tombol Bold sering dipakai pada judul subbab atau baris total laporan?',
+              options: [
+                'Agar teks tampak lebih menonjol dan memberi hierarki visual yang jelas',
+                'Agar jumlah halaman dokumen otomatis berkurang menjadi satu',
+                'Agar rumus matematika di dalam paragraf terhitung otomatis'
+              ],
+              correctIndex: 0
+            },
+            {
+              id: 'word-italic',
+              name: 'Italic',
+              subtitle: 'Huruf Miring',
+              icon: 'I',
+              shortcut: 'Ctrl + I',
+              tab: 'Beranda',
+              app: 'word',
+              func: 'Memiringkan huruf untuk menandai istilah asing/ilmiah, penekanan halus, atau judul karya tertentu sesuai kaidah penulisan.',
+              example: 'Saat menulis laporan budidaya tanaman atau ternak, tuliskan nama ilmiah seperti Capsicum annuum atau istilah asing seperti post-harvest dengan Italic.',
+              question: 'Penulisan manakah yang paling tepat menggunakan format Italic?',
+              options: [
+                'Nama ilmiah komoditas atau istilah asing dalam laporan',
+                'Seluruh isi paragraf pendahuluan sepanjang tiga halaman',
+                'Nomor halaman pada bagian footer dokumen'
+              ],
+              correctIndex: 0
+            },
+            {
+              id: 'word-underline',
+              name: 'Underline',
+              subtitle: 'Garis Bawah',
+              icon: 'U',
+              shortcut: 'Ctrl + U',
+              tab: 'Beranda',
+              app: 'word',
+              func: 'Memberikan garis bawah pada teks terpilih untuk menarik perhatian khusus pada frasa tertentu.',
+              example: 'Gunakan Underline secara bijak pada label catatan penting seperti Catatan Kualitas Panen: pada draf atau lembar kerja siswa.',
+              question: 'Apa saran terbaik dalam memakai Underline pada dokumen modern?',
+              options: [
+                'Gunakan seperlunya saja agar tidak tertukar dengan tautan (hyperlink)',
+                'Gunakan di setiap kalimat agar dokumen terlihat penuh hiasan',
+                'Gunakan hanya untuk mengganti fungsi spasi antar kata'
+              ],
+              correctIndex: 0
+            },
+            {
+              id: 'word-align',
+              name: 'Align Left / Center / Right',
+              subtitle: 'Perataan Teks',
+              icon: '≡',
+              shortcut: 'Ctrl + E',
+              tab: 'Beranda',
+              app: 'word',
+              func: 'Mengatur posisi horizontal paragraf: rata kiri (Left), rata tengah (Center), rata kanan (Right), atau rata kiri-kanan (Justify).',
+              example: 'Atur judul laporan dan nama instansi/kelompok menjadi rata tengah (Center), sedangkan isi uraian laporan rapi dengan rata kiri atau rata kiri-kanan.',
+              question: 'Perataan teks manakah yang paling pas untuk judul utama di bagian atas laporan?',
+              options: [
+                'Align Center (Rata Tengah)',
+                'Align Right (Rata Kanan) untuk semua baris',
+                'Menggeser spasi manual menggunakan tombol Tab berkali-kali'
+              ],
+              correctIndex: 0
+            },
+            {
+              id: 'word-list',
+              name: 'Bulleted / Numbered List',
+              subtitle: 'Daftar Poin & Urutan',
+              icon: '•≡',
+              shortcut: 'Ctrl + Shift + L',
+              tab: 'Beranda',
+              app: 'word',
+              func: 'Mengubah rangkaian baris menjadi daftar berpoin (bullet) untuk item setara atau daftar bernomor (numbered) untuk langkah berurutan.',
+              example: 'Gunakan Numbered List untuk langkah SOP sortasi panen (1. Timbang, 2. Sortir ukuran, 3. Kemas), dan Bulleted List untuk daftar alat/bahan.',
+              question: 'Kapan kita sebaiknya memilih Numbered List dibanding Bulleted List?',
+              options: [
+                'Ketika urutan langkah atau prioritas proses sangat penting',
+                'Ketika daftar berisi bahan yang tidak berurutan',
+                'Ketika ingin membuat tabel dengan banyak kolom'
+              ],
+              correctIndex: 0
+            }
+          ],
+          Sisipkan: [
+            {
+              id: 'word-table',
+              name: 'Insert Table',
+              subtitle: 'Sisipkan Tabel',
+              icon: '▦',
+              shortcut: 'Alt + N, T',
+              tab: 'Sisipkan',
+              app: 'word',
+              func: 'Menyisipkan grid baris dan kolom ke dalam dokumen untuk menyajikan data terstruktur secara rapi.',
+              example: 'Buat tabel rekap panen mingguan dengan kolom: Komoditas, Tanggal Panen, Bobot (kg), dan Kondisi Mutu.',
+              question: 'Apa keunggulan menyusun data rekap menggunakan Insert Table daripada spasi/Tab?',
+              options: [
+                'Kolom dan baris tetap sejajar rapi meski isi teks berubah panjangnya',
+                'Data langsung berubah menjadi grafik 3D tanpa memilih tipe grafik',
+                'File otomatis tersimpan dalam format gambar PNG'
+              ],
+              correctIndex: 0
+            },
+            {
+              id: 'word-chart',
+              name: 'Insert Chart',
+              subtitle: 'Sisipkan Grafik',
+              icon: '📊',
+              shortcut: 'Alt + N, C',
+              tab: 'Sisipkan',
+              app: 'word',
+              func: 'Menampilkan data angka ke dalam bentuk grafik batang, garis, atau lingkaran agar perbandingan tren mudah dipahami.',
+              example: 'Sajikan grafik batang perbandingan hasil panen per blok lahan atau grafik garis perkembangan bobot ternak setiap minggu.',
+              question: 'Jenis grafik apa yang cocok untuk melihat perubahan bobot rata-rata ternak dari minggu ke minggu?',
+              options: [
+                'Grafik Garis (Line Chart) untuk melihat tren waktu',
+                'Tombol Bold pada judul dokumen',
+                'Margin halaman sempit'
+              ],
+              correctIndex: 0
+            }
+          ],
+          'Tata Letak': [
+            {
+              id: 'word-layout',
+              name: 'Page Orientation & Margins',
+              subtitle: 'Orientasi & Batas Kertas',
+              icon: '📐',
+              shortcut: 'Alt + P',
+              tab: 'Tata Letak',
+              app: 'word',
+              func: 'Mengatur arah halaman (Portrait tegak atau Landscape mendatar) serta jarak tepi halaman (Margins) sebelum dicetak.',
+              example: 'Ubah orientasi menjadi Landscape saat menyisipkan tabel rekap produksi yang memiliki banyak kolom agar tidak terpotong sempit.',
+              question: 'Mengapa orientasi Landscape sering dipilih untuk tabel yang lebar?',
+              options: [
+                'Memberi ruang lebar horizontal yang lebih lega pada halaman',
+                'Menghapus seluruh spasi kosong di dalam dokumen',
+                'Mengganti bahasa aplikasi secara otomatis'
+              ],
+              correctIndex: 0
+            }
+          ]
+        }
+      },
+      sheet: {
+        label: 'Ribbon Pengolah Angka (Tabel)',
+        tabs: {
+          Beranda: [
+            {
+              id: 'sheet-sort-filter',
+              name: 'Sort & Filter',
+              subtitle: 'Urutkan & Saring Data',
+              icon: '⇅',
+              shortcut: 'Alt + D, S',
+              tab: 'Beranda',
+              app: 'sheet',
+              func: 'Mengurutkan baris data (dari terkecil ke terbesar atau A-Z) dan menyaring hanya baris yang memenuhi kriteria tertentu.',
+              example: 'Pada tabel stok hasil pengolahan perikanan atau panen, gunakan Filter untuk menampilkan hanya produk Grade A atau mengurutkan stok dari terbanyak.',
+              question: 'Apa fungsi utama Filter pada tabel data yang panjang?',
+              options: [
+                'Menampilkan sementara baris data sesuai kriteria tertentu tanpa menghapus data lain',
+                'Menjumlahkan seluruh sel secara otomatis tanpa rumus',
+                'Mengubah orientasi kertas menjadi Landscape'
+              ],
+              correctIndex: 0
+            },
+            {
+              id: 'sheet-cond-format',
+              name: 'Conditional Formatting',
+              subtitle: 'Format Bersyarat',
+              icon: '🎨',
+              shortcut: 'Alt + H, L',
+              tab: 'Beranda',
+              app: 'sheet',
+              func: 'Memberi warna sel, ikon, atau gaya teks secara otomatis berdasarkan nilai atau kondisi tertentu di dalam sel.',
+              example: 'Beri warna merah muda otomatis pada sel stok pakan atau bahan baku yang berada di bawah batas aman (< 50 kg) agar cepat terdeteksi.',
+              question: 'Mengapa Conditional Formatting membantu memantau stok barang?',
+              options: [
+                'Nilai kritis langsung mendapat sorotan warna otomatis sesuai aturan',
+                'Menghapus sel yang bernilai nol secara permanen',
+                'Mengganti keyboard shortcut menjadi huruf kapital'
+              ],
+              correctIndex: 0
+            }
+          ],
+          Sisipkan: [
+            {
+              id: 'sheet-chart',
+              name: 'Insert Chart',
+              subtitle: 'Grafik Data Tabel',
+              icon: '📈',
+              shortcut: 'Alt + F1',
+              tab: 'Sisipkan',
+              app: 'sheet',
+              func: 'Membangun diagram visual secara langsung dari rentang sel angka pada lembar kerja pengolah angka.',
+              example: 'Buat grafik batang komposisi biaya pakan konsentrat, hijauan, dan vitamin dalam satu periode pemeliharaan.',
+              question: 'Sebelum menekan Insert Chart di pengolah angka, apa yang perlu dipilih?',
+              options: [
+                'Rentang sel label dan nilai angka yang ingin divisualisasikan',
+                'Hanya judul file di bilah atas jendela',
+                'Menu Print Preview'
+              ],
+              correctIndex: 0
+            }
+          ],
+          Rumus: [
+            {
+              id: 'sheet-sum',
+              name: 'SUM',
+              subtitle: 'Penjumlahan Otomatis',
+              icon: '∑',
+              shortcut: 'Alt + =',
+              tab: 'Rumus',
+              app: 'sheet',
+              func: 'Menjumlahkan seluruh nilai numerik dalam rentang sel yang ditentukan, misalnya =SUM(C2:C10).',
+              example: 'Hitung total bobot panen (kg) atau total pengeluaran biaya pakan selama sebulan menggunakan =SUM(D2:D15).',
+              question: 'Penulisan rumus SUM yang benar untuk menjumlahkan sel B2 sampai B6 adalah...',
+              options: [
+                '=SUM(B2:B6)',
+                '=SUM[B2-B6]',
+                'SUM(B2+B6) tanpa tanda sama dengan'
+              ],
+              correctIndex: 0
+            },
+            {
+              id: 'sheet-average',
+              name: 'AVERAGE',
+              subtitle: 'Rata-Rata Nilai',
+              icon: 'x̄',
+              shortcut: 'Alt + M, U, A',
+              tab: 'Rumus',
+              app: 'sheet',
+              func: 'Menghitung nilai rata-rata aritmetika dari sekumpulan angka dalam rentang sel, misalnya =AVERAGE(C2:C10).',
+              example: 'Cari rata-rata hasil panen per petak atau rata-rata bobot ikan/ternak per ekor sebelum dipasarkan.',
+              question: 'Jika nilai pada sel C2:C4 adalah 10, 20, dan 30, berapa hasil =AVERAGE(C2:C4)?',
+              options: [
+                '20',
+                '60',
+                '10'
+              ],
+              correctIndex: 0
+            },
+            {
+              id: 'sheet-if',
+              name: 'IF',
+              subtitle: 'Logika Bersyarat',
+              icon: 'ƒx',
+              shortcut: 'Shift + F3',
+              tab: 'Rumus',
+              app: 'sheet',
+              func: 'Mengevaluasi suatu kondisi logika dan mengembalikan satu nilai jika BENAR (TRUE) serta nilai lain jika SALAH (FALSE).',
+              example: 'Gunakan =IF(E2>=100,"Stok Aman","Perlu Restok") untuk menentukan status ketersediaan bahan secara otomatis.',
+              question: 'Fungsi IF sangat berguna untuk...',
+              options: [
+                'Menentukan keputusan atau status otomatis berdasarkan syarat tertentu',
+                'Menebalkan huruf pada paragraf dokumen',
+                'Mengatur margin kertas cetak'
+              ],
+              correctIndex: 0
+            }
+          ]
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. DATA KEYBOARD SHORTCUTS
+    // =========================================================================
+    const SHORTCUTS_DATA = [
+      {
+        id: 'sc-copy',
+        keys: ['Ctrl', 'C'],
+        title: 'Copy (Salin)',
+        app: 'all',
+        func: 'Menyalin teks, sel, atau objek terpilih ke clipboard tanpa menghapus data aslinya.',
+        example: 'Salin baris header tabel atau kode komoditas untuk ditempelkan ke bagian lain.',
+        question: 'Apa yang terjadi pada data asli setelah menekan Ctrl + C?',
+        options: ['Data asli tetap ada dan salinannya masuk ke clipboard', 'Data asli langsung terhapus dari layar', 'Dokumen langsung tertutup'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-paste',
+        keys: ['Ctrl', 'V'],
+        title: 'Paste (Tempel)',
+        app: 'all',
+        func: 'Menempelkan isi clipboard ke posisi kursor atau sel tujuan.',
+        example: 'Tempel hasil salinan data ke lembar kerja tujuan.',
+        question: 'Shortcut apa yang digunakan untuk menempelkan hasil Copy atau Cut?',
+        options: ['Ctrl + V', 'Ctrl + Z', 'Ctrl + P'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-cut',
+        keys: ['Ctrl', 'X'],
+        title: 'Cut (Potong)',
+        app: 'all',
+        func: 'Memindahkan teks atau sel terpilih ke clipboard dan menghapusnya dari posisi awal setelah ditempel.',
+        example: 'Pindahkan catatan yang salah letak ke bagian paragraf yang lebih sesuai.',
+        question: 'Perbedaan utama Cut (Ctrl + X) dan Copy (Ctrl + C) adalah...',
+        options: ['Cut memindahkan data dari posisi asal, sedangkan Copy menggandakan', 'Cut hanya berfungsi di browser', 'Copy selalu menghapus data asal'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-undo',
+        keys: ['Ctrl', 'Z'],
+        title: 'Undo (Batalkan)',
+        app: 'all',
+        func: 'Membatalkan aksi atau perubahan terakhir yang baru saja dilakukan.',
+        example: 'Tidak sengaja terhapus paragraf atau rumus? Tekan Ctrl + Z untuk mengembalikannya.',
+        question: 'Shortcut penyelamat saat tidak sengaja menghapus teks atau rumus adalah...',
+        options: ['Ctrl + Z', 'Ctrl + S', 'Ctrl + F'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-redo',
+        keys: ['Ctrl', 'Y'],
+        title: 'Redo (Ulangi)',
+        app: 'all',
+        func: 'Mengulangi kembali perintah yang sebelumnya dibatalkan dengan Undo.',
+        example: 'Kembalikan perubahan setelah menekan Ctrl + Z terlalu jauh.',
+        question: 'Kapan Ctrl + Y paling sering digunakan?',
+        options: ['Setelah memakai Undo (Ctrl + Z) dan ingin mengulangi aksi tersebut', 'Saat ingin mencetak dokumen ke kertas', 'Saat membuka file baru'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-save',
+        keys: ['Ctrl', 'S'],
+        title: 'Save (Simpan)',
+        app: 'all',
+        func: 'Menyimpan pembaruan dokumen atau tabel ke media penyimpanan.',
+        example: 'Biasakan menekan Ctrl + S secara berkala saat menyusun laporan praktikum.',
+        question: 'Mengapa membiasakan Ctrl + S itu penting saat bekerja di komputer?',
+        options: ['Mencegah hilangnya progres pekerjaan jika terjadi gangguan listrik/aplikasi', 'Mempercepat kecepatan internet', 'Menghapus file lama otomatis'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-print',
+        keys: ['Ctrl', 'P'],
+        title: 'Print (Cetak)',
+        app: 'all',
+        func: 'Membuka jendela pengaturan cetak dan pratinjau halaman sebelum mencetak ke printer atau PDF.',
+        example: 'Periksa tampilan halaman laporan sebelum dicetak untuk dikumpulkan.',
+        question: 'Perintah Ctrl + P digunakan untuk...',
+        options: ['Membuka menu cetak / Print Preview', 'Mengganti huruf menjadi miring', 'Menyeleksi semua isi dokumen'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-find',
+        keys: ['Ctrl', 'F'],
+        title: 'Find (Cari)',
+        app: 'all',
+        func: 'Membuka kotak pencarian cepat untuk menemukan kata, angka, atau istilah tertentu di dalam file.',
+        example: 'Cari kata "pupuk" atau "tilapia" dengan cepat pada dokumen panjang.',
+        question: 'Fungsi Ctrl + F pada dokumen atau tabel adalah...',
+        options: ['Mencari kata atau nilai tertentu dengan cepat', 'Menutup aplikasi secara paksa', 'Menambah kolom baru'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-all',
+        keys: ['Ctrl', 'A'],
+        title: 'Select All (Pilih Semua)',
+        app: 'all',
+        func: 'Memilih seluruh teks atau isi dalam area aktif sekaligus.',
+        example: 'Pilih seluruh isi teks di kotak uji coba atau dokumen untuk diformat bersama.',
+        question: 'Apa hasil dari menekan Ctrl + A pada area teks?',
+        options: ['Seluruh teks/isi pada area tersebut ikut terseleksi', 'Seluruh file terhapus permanen', 'Komputer melakukan restart'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-b',
+        keys: ['Ctrl', 'B'],
+        title: 'Bold (Tebal)',
+        app: 'word',
+        func: 'Mengaktifkan atau menonaktifkan format huruf tebal pada teks terpilih.',
+        example: 'Menebalkan judul bagian atau kata kunci pada dokumen.',
+        question: 'Kombinasi tombol untuk menebalkan huruf adalah...',
+        options: ['Ctrl + B', 'Ctrl + I', 'Ctrl + U'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-i',
+        keys: ['Ctrl', 'I'],
+        title: 'Italic (Miring)',
+        app: 'word',
+        func: 'Mengaktifkan atau menonaktifkan format huruf miring pada teks terpilih.',
+        example: 'Memiringkan istilah asing atau nama ilmiah.',
+        question: 'Kombinasi tombol untuk memiringkan huruf adalah...',
+        options: ['Ctrl + I', 'Ctrl + B', 'Ctrl + F'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-u',
+        keys: ['Ctrl', 'U'],
+        title: 'Underline (Garis Bawah)',
+        app: 'word',
+        func: 'Memberi atau menghapus garis bawah pada teks terpilih.',
+        example: 'Memberi garis bawah pada label catatan tertentu.',
+        question: 'Kombinasi tombol untuk memberi garis bawah adalah...',
+        options: ['Ctrl + U', 'Ctrl + C', 'Ctrl + V'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-list',
+        keys: ['Ctrl', 'Shift', 'L'],
+        title: 'Bulleted List / Filter',
+        app: 'all',
+        func: 'Mengaktifkan daftar berpoin (bulleted list) pada dokumen atau toggle filter pada tabel.',
+        example: 'Membuat daftar poin cepat tanpa harus mengarahkan kursor ke ribbon.',
+        question: 'Shortcut Ctrl + Shift + L membantu mempercepat pekerjaan dalam hal...',
+        options: ['Mengaktifkan daftar poin atau filter data secara cepat', 'Mencetak dokumen bolak-balik', 'Mengunci layar sistem operasi'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-f2',
+        keys: ['F2'],
+        title: 'Edit Active Cell',
+        app: 'sheet',
+        func: 'Masuk langsung ke mode edit di dalam sel aktif pada pengolah angka tanpa perlu klik ganda.',
+        example: 'Perbaiki isi rumus =SUM(C2:C8) langsung dari keyboard dengan menekan F2.',
+        question: 'Pada aplikasi pengolah angka, tombol F2 berfungsi untuk...',
+        options: ['Mengedit isi sel aktif secara langsung', 'Menghapus seluruh worksheet', 'Membuka kalkulator sistem'],
+        correctIndex: 0
+      },
+      {
+        id: 'sc-date',
+        keys: ['Ctrl', ';'],
+        title: 'Insert Current Date',
+        app: 'sheet',
+        func: 'Memasukkan tanggal hari ini secara instan ke dalam sel aktif pada pengolah angka.',
+        example: 'Isi tanggal pencatatan harian atau tanggal pendataan lapangan dengan cepat.',
+        question: 'Shortcut Ctrl + ; pada pengolah angka berguna untuk memasukkan...',
+        options: ['Tanggal hari ini secara cepat', 'Grafik lingkaran', 'Garis batas halaman'],
+        correctIndex: 0
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE APLIKASI
+    // =========================================================================
+    const state = {
+      currentApp: 'word',        // 'word' | 'sheet'
+      currentTab: 'Beranda',     // tab aktif di ribbon
+      viewMode: 'all',           // 'all' | 'ribbon' | 'shortcut'
+      shortcutFilter: 'all',     // 'all' | 'word' | 'sheet'
+      selectedItem: null,        // objek materi aktif (ribbon atau shortcut)
+      selectedItemKind: 'ribbon',
+      exploredIds: new Set(),
+      quizScore: 0,
+      clipboardText: '',
+      undoStack: ['Laporan Panen Hortikultura: Cabai Merah Keriting 420 kg, Tomat Cherry 185 kg, Melon 310 kg.']
+    };
+
+    // =========================================================================
+    // 4. RENDER RIBBON & SHORTCUTS
+    // =========================================================================
+    function switchApp(appKey) {
+      state.currentApp = appKey;
+      const appConfig = RIBBON_DATA[appKey];
+      const tabNames = Object.keys(appConfig.tabs);
+      state.currentTab = tabNames[0];
+
+      // Update toggle buttons
+      const wordBtn = document.getElementById('appWordBtn');
+      const sheetBtn = document.getElementById('appSheetBtn');
+      if (appKey === 'word') {
+        wordBtn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white text-canvaPurple shadow-xs';
+        sheetBtn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
+      } else {
+        sheetBtn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-white text-cyan-700 shadow-xs';
+        wordBtn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:text-slate-900';
+      }
+
+      document.getElementById('ribbonAppTitle').textContent = appConfig.label;
+      renderRibbonTabs();
+      renderRibbonButtons();
+
+      // Pilih item pertama di tab aktif
+      const firstItem = appConfig.tabs[state.currentTab][0];
+      if (firstItem) {
+        selectLearningItem(firstItem, 'ribbon');
+      }
+    }
+
+    function switchViewMode(mode) {
+      state.viewMode = mode;
+      const ribbonSec = document.getElementById('ribbonSection');
+      const shortcutSec = document.getElementById('shortcutSection');
+
+      const buttons = {
+        all: document.getElementById('viewAllBtn'),
+        ribbon: document.getElementById('viewRibbonBtn'),
+        shortcut: document.getElementById('viewShortcutBtn')
+      };
+
+      Object.entries(buttons).forEach(([key, btn]) => {
+        if (key === mode) {
+          btn.className = 'flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-canvaPurple text-white';
+        } else {
+          btn.className = 'flex-1 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-purple-900 hover:bg-purple-100';
+        }
+      });
+
+      ribbonSec.classList.toggle('hidden', mode === 'shortcut');
+      shortcutSec.classList.toggle('hidden', mode === 'ribbon');
+    }
+
+    function renderRibbonTabs() {
+      const container = document.getElementById('ribbonTabsContainer');
+      const tabs = Object.keys(RIBBON_DATA[state.currentApp].tabs);
+      document.getElementById('ribbonActiveTabBadge').textContent = state.currentTab;
+
+      container.innerHTML = tabs.map((tabName) => {
+        const isActive = tabName === state.currentTab;
+        return `
+          <button
+            type="button"
+            onclick="selectRibbonTab('${tabName}')"
+            class="px-4 py-2 rounded-t-xl text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap ${
+              isActive
+                ? 'bg-white text-canvaPurple border-t border-x border-purple-200 shadow-2xs'
+                : 'text-slate-600 hover:text-purple-800 hover:bg-white/60'
+            }"
+          >
+            ${tabName}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectRibbonTab(tabName) {
+      state.currentTab = tabName;
+      renderRibbonTabs();
+      renderRibbonButtons();
+    }
+
+    function renderRibbonButtons() {
+      const grid = document.getElementById('ribbonButtonsGrid');
+      const items = RIBBON_DATA[state.currentApp].tabs[state.currentTab] || [];
+
+      grid.innerHTML = items.map((item) => {
+        const isSelected = state.selectedItem && state.selectedItem.id === item.id;
+        const isExplored = state.exploredIds.has(item.id);
+        return `
+          <button
+            type="button"
+            onclick="selectRibbonItemById('${item.id}')"
+            class="group relative flex flex-col items-center text-center p-3.5 rounded-2xl border transition cursor-pointer ${
+              isSelected
+                ? 'bg-purple-50 border-canvaPurple ring-2 ring-purple-200 shadow-sm'
+                : 'bg-white border-slate-200/90 hover:border-purple-300 hover:bg-purple-50/40'
+            }"
+          >
+            ${isExplored ? '<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500" title="Sudah dipelajari"></span>' : ''}
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-100 to-cyan-100 group-hover:from-canvaPurple group-hover:to-indigo-600 text-purple-900 group-hover:text-white font-display font-extrabold text-base flex items-center justify-center transition mb-2">
+              ${item.icon}
+            </div>
+            <span class="font-bold text-xs sm:text-sm text-slate-800 leading-snug">${item.name}</span>
+            <span class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${item.subtitle}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectRibbonItemById(id) {
+      const allTabs = RIBBON_DATA[state.currentApp].tabs;
+      for (const tabItems of Object.values(allTabs)) {
+        const found = tabItems.find((x) => x.id === id);
+        if (found) {
+          selectLearningItem(found, 'ribbon');
+          renderRibbonButtons();
+          break;
+        }
+      }
+    }
+
+    function setShortcutFilter(filter) {
+      state.shortcutFilter = filter;
+      ['all', 'word', 'sheet'].forEach((key) => {
+        const btn = document.getElementById('scFilter' + key.charAt(0).toUpperCase() + key.slice(1));
+        if (key === filter) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-2xs cursor-pointer';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+        }
+      });
+      renderShortcuts();
+    }
+
+    function renderShortcuts() {
+      const grid = document.getElementById('shortcutGrid');
+      const filtered = SHORTCUTS_DATA.filter((sc) => {
+        if (state.shortcutFilter === 'all') return true;
+        return sc.app === state.shortcutFilter || sc.app === 'all';
+      });
+
+      grid.innerHTML = filtered.map((sc) => {
+        const isSelected = state.selectedItem && state.selectedItem.id === sc.id;
+        const keysHtml = sc.keys
+          .map((k, idx) => `${idx > 0 ? '<span class="text-slate-400 font-bold text-xs">+</span>' : ''}<span class="keycap">${k}</span>`)
+          .join('');
+
+        return `
+          <button
+            type="button"
+            onclick="selectShortcutById('${sc.id}')"
+            class="flex flex-col items-start justify-between gap-2 p-3 rounded-2xl border text-left transition cursor-pointer ${
+              isSelected
+                ? 'bg-cyan-50/80 border-cyan-500 ring-2 ring-cyan-200'
+                : 'bg-white border-slate-200/90 hover:border-cyan-300 hover:bg-cyan-50/30'
+            }"
+          >
+            <div class="flex flex-wrap items-center gap-1">
+              ${keysHtml}
+            </div>
+            <div>
+              <div class="font-bold text-xs sm:text-sm text-slate-800">${sc.title}</div>
+              <div class="text-[11px] text-slate-500">${sc.app === 'all' ? 'Dokumen & Tabel' : sc.app === 'word' ? 'Pengolah Kata' : 'Pengolah Angka'}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectShortcutById(id) {
+      const found = SHORTCUTS_DATA.find((s) => s.id === id);
+      if (found) {
+        selectLearningItem(found, 'shortcut');
+        renderShortcuts();
+      }
+    }
+
+    // =========================================================================
+    // 5. DETAIL LEARNING CARD & QUIZ KILAT
+    // =========================================================================
+    function selectLearningItem(item, kind) {
+      state.selectedItem = item;
+      state.selectedItemKind = kind;
+      state.exploredIds.add(item.id);
+      updateExploredCounter();
+
+      const card = document.getElementById('learningCard');
+      card.classList.remove('animate-fade-up');
+      void card.offsetWidth;
+      card.classList.add('animate-fade-up');
+
+      const iconBox = document.getElementById('detailIconBox');
+      const typeBadge = document.getElementById('detailTypeBadge');
+      const shortcutBadge = document.getElementById('detailShortcutBadge');
+
+      if (kind === 'ribbon') {
+        iconBox.className = 'w-12 h-12 rounded-2xl bg-gradient-to-br from-canvaPurple to-indigo-600 text-white flex items-center justify-center text-xl font-display font-extrabold shadow-md shrink-0';
+        iconBox.textContent = item.icon;
+        typeBadge.textContent = `Tombol Ribbon • ${item.tab}`;
+        typeBadge.className = 'text-[11px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800';
+        shortcutBadge.textContent = item.shortcut || 'Klik Ribbon';
+      } else {
+        iconBox.className = 'w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-teal-600 text-white flex items-center justify-center text-lg font-mono font-extrabold shadow-md shrink-0';
+        iconBox.textContent = item.keys[item.keys.length - 1];
+        typeBadge.textContent = `Keyboard Shortcut • ${item.app === 'all' ? 'Umum' : item.app === 'word' ? 'Dokumen' : 'Tabel'}`;
+        typeBadge.className = 'text-[11px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800';
+        shortcutBadge.textContent = item.keys.join(' + ');
+      }
+
+      document.getElementById('detailTitle').textContent = item.title || item.name;
+      document.getElementById('detailFunction').textContent = item.func;
+      document.getElementById('detailExample').innerHTML = item.example;
+      document.getElementById('detailQuestion').textContent = item.question;
+
+      // Render Quiz Options
+      const optionsContainer = document.getElementById('detailOptions');
+      const feedbackEl = document.getElementById('detailQuizFeedback');
+      feedbackEl.classList.add('hidden');
+      feedbackEl.textContent = '';
+
+      optionsContainer.innerHTML = item.options.map((opt, idx) => `
+        <button
+          type="button"
+          onclick="checkQuizAnswer(${idx})"
+          class="w-full text-left text-xs sm:text-sm px-3.5 py-2.5 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-200 text-slate-800 font-medium transition cursor-pointer"
+        >
+          ${opt}
+        </button>
+      `).join('');
+    }
+
+    function checkQuizAnswer(chosenIdx) {
+      const item = state.selectedItem;
+      const feedbackEl = document.getElementById('detailQuizFeedback');
+      feedbackEl.classList.remove('hidden');
+
+      if (item && chosenIdx === item.correctIndex) {
+        state.quizScore += 10;
+        document.getElementById('quizScoreLabel').textContent = `Skor: ${state.quizScore}`;
+        feedbackEl.className = 'text-xs font-semibold rounded-xl px-3 py-2 bg-emerald-100 text-emerald-900 border border-emerald-200';
+        feedbackEl.textContent = '✅ Tepat sekali! Pemahamanmu sudah mantap (+10 poin).';
+      } else {
+        feedbackEl.className = 'text-xs font-semibold rounded-xl px-3 py-2 bg-rose-100 text-rose-900 border border-rose-200';
+        feedbackEl.textContent = '💡 Belum tepat. Coba perhatikan kembali bagian Fungsi Utama & Contoh Kasus Nyata di atas.';
+      }
+    }
+
+    function updateExploredCounter() {
+      document.getElementById('exploredCountBadge').textContent = state.exploredIds.size;
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE SHORTCUT SANDBOX & KEYBOARD LISTENER
+    // =========================================================================
+    function runSandboxAction(action) {
+      const editor = document.getElementById('sandboxEditor');
+      const statusEl = document.getElementById('sandboxStatusText');
+      const clipBadge = document.getElementById('sandboxClipboardBadge');
+
+      if (action === 'selectAll') {
+        editor.focus();
+        editor.select();
+        statusEl.textContent = 'Ctrl + A dijalankan: seluruh teks di kotak uji coba telah dipilih.';
+      } else if (action === 'copy') {
+        state.undoStack.push(editor.value);
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        const selectedText = start !== end ? editor.value.slice(start, end) : editor.value;
+        state.clipboardText = selectedText;
+        clipBadge.textContent = `Tersalin: "${selectedText.slice(0, 22)}${selectedText.length > 22 ? '…' : ''}"`;
+        statusEl.textContent = 'Ctrl + C dijalankan: teks berhasil disalin ke clipboard simulasi.';
+      } else if (action === 'paste') {
+        if (!state.clipboardText) {
+          statusEl.textContent = 'Clipboard masih kosong. Tekan "Uji Ctrl+C" atau blok teks lalu salin dulu.';
+          return;
+        }
+        state.undoStack.push(editor.value);
+        const start = editor.selectionStart ?? editor.value.length;
+        const end = editor.selectionEnd ?? editor.value.length;
+        const before = editor.value.slice(0, start);
+        const after = editor.value.slice(end);
+        editor.value = before + state.clipboardText + after;
+        statusEl.textContent = 'Ctrl + V dijalankan: isi clipboard ditempelkan ke posisi kursor.';
+      } else if (action === 'undo') {
+        if (state.undoStack.length > 0) {
+          editor.value = state.undoStack.pop();
+          statusEl.textContent = 'Ctrl + Z dijalankan: perubahan terakhir dibatalkan.';
+        } else {
+          statusEl.textContent = 'Tidak ada riwayat perubahan untuk dibatalkan.';
+        }
+      } else if (action === 'reset') {
+        const defaultText = 'Laporan Panen Hortikultura: Cabai Merah Keriting 420 kg, Tomat Cherry 185 kg, Melon 310 kg.';
+        editor.value = defaultText;
+        state.clipboardText = '';
+        state.undoStack = [defaultText];
+        clipBadge.textContent = 'Clipboard kosong';
+        statusEl.textContent = 'Kotak uji coba dikembalikan ke teks awal.';
+      }
+    }
+
+    // Tangkap kombinasi shortcut pada PC/laptop saat fokus di luar modal
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('geminiModal');
+      if (!modal.classList.contains('hidden')) return;
+
+      if (e.ctrlKey || e.metaKey) {
+        const key = e.key.toLowerCase();
+        const matched = SHORTCUTS_DATA.find((sc) =>
+          sc.keys.length === 2 &&
+          sc.keys[0].toLowerCase() === 'ctrl' &&
+          sc.keys[1].toLowerCase() === key
+        );
+        if (matched && document.activeElement?.id !== 'sandboxEditor') {
+          selectLearningItem(matched, 'shortcut');
+          renderShortcuts();
+        }
+      }
+    });
+
+    // =========================================================================
+    // 7. GEMINI AI TUTOR INTEGRATION (WITH EDUCATIONAL FALLBACK)
+    // =========================================================================
+    function openGeminiModal() {
+      const modal = document.getElementById('geminiModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('geminiPromptInput').focus();
+    }
+
+    function closeGeminiModal() {
+      const modal = document.getElementById('geminiModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function quickAskGemini(promptText) {
+      document.getElementById('miniGeminiReply').innerHTML = `
+        <div class="text-xs font-bold text-purple-700 mb-1">Pertanyaan: ${escapeHtml(promptText)}</div>
+        <div>${buildEducationalGeminiFallback(promptText)}</div>
+      `;
+    }
+
+    function askGeminiCurrentItem() {
+      const item = state.selectedItem;
+      if (!item) return;
+      const title = item.title || item.name;
+      openGeminiModal();
+      sendGeminiPrompt(`Berikan tips praktis dan contoh penggunaan ${title} pada tugas perkantoran.`);
+    }
+
+    document.getElementById('geminiChatForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('geminiPromptInput');
+      const prompt = input.value.trim();
+      if (!prompt) return;
+      input.value = '';
+      await sendGeminiPrompt(prompt);
+    });
+
+    async function sendGeminiPrompt(prompt) {
+      const historyEl = document.getElementById('geminiChatHistory');
+      const apiKey = document.getElementById('geminiApiKeyInput').value.trim();
+
+      // Tampilkan pesan siswa
+      historyEl.innerHTML += `
+        <div class="flex items-start justify-end gap-2.5">
+          <div class="rounded-2xl rounded-tr-none bg-canvaPurple text-white p-3.5 text-sm leading-relaxed max-w-[85%]">
+            ${escapeHtml(prompt)}
+          </div>
+        </div>
+      `;
+
+      // Indikator berpikir
+      const loadingId = 'gemini-loading-' + Date.now();
+      historyEl.innerHTML += `
+        <div id="${loadingId}" class="flex items-start gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-canvaPurple to-canvaTeal text-white flex items-center justify-center text-xs font-bold shrink-0">
+            AI
+          </div>
+          <div class="rounded-2xl rounded-tl-none bg-white border border-slate-200 p-3.5 text-sm text-slate-500">
+            Sedang menyusun penjelasan untukmu...
+          </div>
+        </div>
+      `;
+      historyEl.scrollTop = historyEl.scrollHeight;
+
+      let replyHtml = '';
+      if (apiKey) {
+        try {
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                systemInstruction: {
+                  parts: [{
+                    text: 'Kamu adalah guru pendamping Informatika SMA/MA yang ramah, jelas, dan praktis dalam bahasa Indonesia. Jelaskan tombol Ribbon, keyboard shortcut, dan aplikasi perkantoran dengan contoh nyata yang mudah dipahami siswa.'
+                  }]
+                },
+                contents: [{ role: 'user', parts: [{ text: prompt }] }]
+              })
+            }
+          );
+          const data = await response.json();
+          const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          replyHtml = aiText ? formatSimpleMarkdown(aiText) : buildEducationalGeminiFallback(prompt);
+        } catch (err) {
+          replyHtml = buildEducationalGeminiFallback(prompt);
+        }
+      } else {
+        replyHtml = buildEducationalGeminiFallback(prompt);
+      }
+
+      const loadingNode = document.getElementById(loadingId);
+      if (loadingNode) loadingNode.remove();
+
+      historyEl.innerHTML += `
+        <div class="flex items-start gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-canvaPurple to-canvaTeal text-white flex items-center justify-center text-xs font-bold shrink-0">
+            AI
+          </div>
+          <div class="rounded-2xl rounded-tl-none bg-white border border-slate-200/90 p-3.5 text-sm text-slate-700 leading-relaxed shadow-2xs max-w-[88%]">
+            ${replyHtml}
+          </div>
+        </div>
+      `;
+      historyEl.scrollTop = historyEl.scrollHeight;
+    }
+
+    function buildEducationalGeminiFallback(query) {
+      const q = query.toLowerCase();
+      if (q.includes('ctrl+v') || q.includes('paste values') || q.includes('tempel')) {
+        return `<strong>Ctrl + V</strong> menempelkan data beserta format atau rumus aslinya (jika sel bergeser, referensi rumus bisa ikut berubah). Sedangkan <strong>Paste Values</strong> hanya menempelkan <em>hasil nilai akhirnya saja</em>—sangat berguna saat menyalin angka rekap panen atau biaya agar tidak rusak oleh referensi sel.`;
+      }
+      if (q.includes('sum') || q.includes('average') || q.includes('rata-rata')) {
+        return `Gunakan <strong>SUM</strong> (<code>=SUM(C2:C10)</code>) untuk menghitung <em>total keseluruhan</em>, misalnya total bobot panen (kg) atau total biaya pakan. Gunakan <strong>AVERAGE</strong> (<code>=AVERAGE(C2:C10)</code>) untuk mencari <em>nilai rata-rata</em>, seperti rata-rata hasil per petak atau rata-rata bobot per ekor.`;
+      }
+      if (q.includes('tabel panjang') || q.includes('merapikan')) {
+        return `Untuk merapikan tabel panjang: (1) aktifkan <strong>Sort &amp; Filter</strong> agar data mudah disaring, (2) gunakan <strong>Conditional Formatting</strong> untuk menandai angka kritis secara otomatis, dan (3) atur orientasi <strong>Landscape</strong> saat mencetak agar kolom tidak terpotong sempit.`;
+      }
+      return `Untuk menjawab <em>"${escapeHtml(query)}"</em>: mulailah dari tujuan dokumen atau tabelmu. Gunakan <strong>Ribbon</strong> untuk memilih fitur visual/rumus yang tepat, lalu percepat alur kerja dengan <strong>Shortcut Keyboard</strong> seperti <code>Ctrl + C</code>, <code>Ctrl + V</code>, dan <code>Ctrl + Z</code>.`;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatSimpleMarkdown(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-800 font-semibold">$1</code>')
+        .replace(/\n/g, '<br>');
+    }
+
+    // =========================================================================
+    // 8. INISIALISASI AWAL
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRibbonTabs();
+      renderRibbonButtons();
+      renderShortcuts();
+      const initialRibbonItem = RIBBON_DATA.word.tabs.Beranda[0];
+      selectLearningItem(initialRibbonItem, 'ribbon');
+      renderRibbonButtons();
+    });
+  </script>
+</body>
+</html>
